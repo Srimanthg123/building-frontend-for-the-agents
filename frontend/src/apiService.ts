@@ -1,13 +1,45 @@
-// src/apiService.ts
+const API_URL = "http://localhost:8000/route_query";
 
-// Task 1: Define the API base URL and request body structure (input, session_id) 
-// in your React app to connect with the FastAPI /chat endpoint
+export async function streamChatMessage(
+  query: string,
+  sessionId: string,
+  onMessage: (chunk: string) => void
+) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query,
+      session_id: sessionId,
+    }),
+  });
 
+  if (!response.body) {
+    throw new Error("No response body");
+  }
 
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
 
-//Task 2: Implement streamChatMessage() to send input and sessionId to /chat via fetch() and 
-// validate the response before streaming.
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
 
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
 
-//Tas 3: Read and decode streamed chunks from the response, parse lines for data: events, and update messages 
-//in real time until [DONE] is received.
+    for (const line of lines) {
+      const trimmed = line.trim();
+
+      if (!trimmed) continue;
+      if (trimmed.toLowerCase().includes("[done]")) return;
+
+      if (trimmed.startsWith("data:")) {
+        const data = trimmed.replace("data:", "").trim();
+        onMessage(data + " ");
+      }
+    }
+  }
+}
