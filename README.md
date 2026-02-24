@@ -1,9 +1,3 @@
-## Project Context
-
-In earlier practice, your **Travel & Trip Planner Agent** became stateful — it could remember destinations, activities, and preferences across sessions using `RunnableWithMessageHistory`.  
-Now, it’s time to give that intelligent backend a **face**. In this sprint, you’ll learn to build user-friendly **frontends** so travelers can actually chat with your agent instead of using terminal commands.  
-
----
 
 ## Problem Statement
 
@@ -37,13 +31,5 @@ Build a React chat UI that communicates with your FastAPI `/chat` endpoint, send
 4. Test a full conversation in your browser at `http://localhost:5173` (Vite default port).
 
 
----
 
-## Evaluation Criteria
-
-Ensure you evaluate your solution against the bellow criteria:
-
-1. **CORS Setup**: Make sure backend CORS middleware is correctly configured so the frontend at localhost:5173 or localhost:3000 can send requests without being blocked.
-2. **Streaming Read in Frontend**: Make sure the frontend correctly reads streamed chunks using ReadableStream, decodes them, and forwards meaningful data: lines to the message handler.
-3. **Streaming Display**: Ensure the frontend smoothly displays streaming AI responses from the backend and handles any errors gracefully.
   
